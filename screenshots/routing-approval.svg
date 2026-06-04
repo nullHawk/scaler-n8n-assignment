@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">Routing and approval logic</title>
+  <desc id="desc">A decision diagram showing validation, AI output, deterministic routing rules, and final workflow branches.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155" />
+    </marker>
+    <style>
+      .title { font: 700 28px Arial, sans-serif; fill: #111827; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .head { font: 700 16px Arial, sans-serif; fill: #111827; }
+      .text { font: 400 13px Arial, sans-serif; fill: #334155; }
+      .small { font: 400 12px Arial, sans-serif; fill: #475569; }
+      .box { stroke-width: 2; rx: 8; ry: 8; }
+      .arrow { stroke: #334155; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .rule { fill: #ffffff; stroke: #cbd5e1; stroke-width: 1.5; rx: 8; ry: 8; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="720" fill="#ffffff" />
+  <text x="44" y="54" class="title">Routing and Human Approval Logic</text>
+  <text x="44" y="82" class="subtitle">The workflow uses deterministic rules after AI extraction so final control decisions are explainable.</text>
+
+  <rect x="70" y="136" width="230" height="110" class="box" fill="#e0f2fe" stroke="#0284c7" />
+  <text x="96" y="168" class="head">Raw ticket</text>
+  <text x="96" y="194" class="text">student name</text>
+  <text x="96" y="216" class="text">student email</text>
+  <text x="96" y="238" class="text">message and hints</text>
+
+  <rect x="380" y="136" width="230" height="110" class="box" fill="#f0fdf4" stroke="#16a34a" />
+  <text x="406" y="168" class="head">Validation</text>
+  <text x="406" y="194" class="text">name is present</text>
+  <text x="406" y="216" class="text">email format is valid</text>
+  <text x="406" y="238" class="text">message has detail</text>
+
+  <rect x="690" y="136" width="230" height="110" class="box" fill="#ede9fe" stroke="#7c3aed" />
+  <text x="716" y="168" class="head">AI output</text>
+  <text x="716" y="194" class="text">summary and category</text>
+  <text x="716" y="216" class="text">urgency score</text>
+  <text x="716" y="238" class="text">risk flags and draft</text>
+
+  <rect x="1000" y="136" width="230" height="110" class="box" fill="#fff7ed" stroke="#ea580c" />
+  <text x="1026" y="168" class="head">Router</text>
+  <text x="1026" y="194" class="text">clamp urgency to 1-5</text>
+  <text x="1026" y="216" class="text">assign team and SLA</text>
+  <text x="1026" y="238" class="text">choose workflow branch</text>
+
+  <path d="M300 191 H380" class="arrow" />
+  <path d="M610 191 H690" class="arrow" />
+  <path d="M920 191 H1000" class="arrow" />
+
+  <rect x="90" y="316" width="310" height="210" class="rule" />
+  <text x="120" y="352" class="head">Missing input branch</text>
+  <text x="120" y="384" class="text">Trigger condition:</text>
+  <text x="120" y="410" class="small">validation.is_valid is false</text>
+  <text x="120" y="446" class="text">Action:</text>
+  <text x="120" y="472" class="small">return 400 with exact missing fields</text>
+  <text x="120" y="498" class="small">skip AI call to avoid wasted tokens</text>
+
+  <rect x="485" y="316" width="310" height="210" class="rule" />
+  <text x="515" y="352" class="head">Human review branch</text>
+  <text x="515" y="384" class="text">Trigger condition:</text>
+  <text x="515" y="410" class="small">urgency is 4 or 5, or risk flag exists</text>
+  <text x="515" y="446" class="text">Action:</text>
+  <text x="515" y="472" class="small">create review package</text>
+  <text x="515" y="498" class="small">notify staff before final handling</text>
+
+  <rect x="880" y="316" width="310" height="210" class="rule" />
+  <text x="910" y="352" class="head">Auto-route branch</text>
+  <text x="910" y="384" class="text">Trigger condition:</text>
+  <text x="910" y="410" class="small">complete ticket, low risk, urgency below 4</text>
+  <text x="910" y="446" class="text">Action:</text>
+  <text x="910" y="472" class="small">log ticket decision</text>
+  <text x="910" y="498" class="small">email student with routed status</text>
+
+  <path d="M495 246 C420 282 300 282 245 316" class="arrow" />
+  <path d="M1115 246 C1040 282 700 282 640 316" class="arrow" />
+  <path d="M1115 246 C1120 282 1060 282 1035 316" class="arrow" />
+
+  <rect x="104" y="594" width="1072" height="70" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" rx="8" ry="8" />
+  <text x="134" y="626" class="head">Why this is agentic</text>
+  <text x="134" y="650" class="text">The AI node performs analyst-style interpretation, while deterministic checks, gates, and tools make the workflow reliable enough for campus operations.</text>
+</svg>

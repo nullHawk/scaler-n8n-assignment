@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="760" viewBox="0 0 1280 760" role="img" aria-labelledby="title desc">
+  <title id="title">Campus Support Ticket Triage Agent workflow overview</title>
+  <desc id="desc">A flow diagram showing webhook intake, validation, AI classification, deterministic routing, missing information handling, human review, auto-routing, logging, email, and webhook response.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L0,6 L9,3 z" fill="#334155" />
+    </marker>
+    <style>
+      .title { font: 700 28px Arial, sans-serif; fill: #111827; }
+      .subtitle { font: 400 15px Arial, sans-serif; fill: #475569; }
+      .label { font: 700 15px Arial, sans-serif; fill: #111827; }
+      .small { font: 400 12px Arial, sans-serif; fill: #475569; }
+      .node { stroke-width: 2; rx: 8; ry: 8; }
+      .arrow { stroke: #334155; stroke-width: 2.2; fill: none; marker-end: url(#arrow); }
+      .lane { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="760" fill="#ffffff" />
+  <text x="44" y="54" class="title">Campus Support Ticket Triage Agent</text>
+  <text x="44" y="82" class="subtitle">n8n workflow: AI handles language understanding; deterministic nodes control validation, routing, SLA, and approval.</text>
+
+  <rect x="36" y="120" width="1208" height="178" class="lane" />
+  <text x="56" y="146" class="label">Intake and validation</text>
+
+  <rect x="58" y="176" width="160" height="72" class="node" fill="#e0f2fe" stroke="#0284c7" />
+  <text x="82" y="207" class="label">Webhook</text>
+  <text x="82" y="228" class="small">Ticket intake</text>
+
+  <rect x="276" y="176" width="170" height="72" class="node" fill="#f0fdf4" stroke="#16a34a" />
+  <text x="304" y="207" class="label">Normalize</text>
+  <text x="304" y="228" class="small">Create ticket schema</text>
+
+  <rect x="504" y="176" width="170" height="72" class="node" fill="#f0fdf4" stroke="#16a34a" />
+  <text x="532" y="207" class="label">Validate</text>
+  <text x="532" y="228" class="small">Required fields</text>
+
+  <rect x="732" y="176" width="178" height="72" class="node" fill="#fff7ed" stroke="#ea580c" />
+  <text x="758" y="207" class="label">Field branch</text>
+  <text x="758" y="228" class="small">Valid or error</text>
+
+  <rect x="970" y="176" width="188" height="72" class="node" fill="#fee2e2" stroke="#dc2626" />
+  <text x="994" y="207" class="label">Invalid response</text>
+  <text x="994" y="228" class="small">Return 400 JSON</text>
+
+  <path d="M218 212 H276" class="arrow" />
+  <path d="M446 212 H504" class="arrow" />
+  <path d="M674 212 H732" class="arrow" />
+  <path d="M910 212 H970" class="arrow" />
+
+  <rect x="36" y="328" width="1208" height="178" class="lane" />
+  <text x="56" y="354" class="label">AI reasoning and deterministic control</text>
+
+  <rect x="58" y="386" width="190" height="72" class="node" fill="#ede9fe" stroke="#7c3aed" />
+  <text x="86" y="417" class="label">AI intake analyst</text>
+  <text x="86" y="438" class="small">Classify and draft JSON</text>
+
+  <rect x="312" y="386" width="184" height="72" class="node" fill="#ede9fe" stroke="#7c3aed" />
+  <text x="340" y="417" class="label">Parse AI output</text>
+  <text x="340" y="438" class="small">Fallback if invalid</text>
+
+  <rect x="560" y="386" width="190" height="72" class="node" fill="#f0fdf4" stroke="#16a34a" />
+  <text x="588" y="417" class="label">Router rules</text>
+  <text x="588" y="438" class="small">Route, urgency, SLA</text>
+
+  <rect x="814" y="386" width="178" height="72" class="node" fill="#fff7ed" stroke="#ea580c" />
+  <text x="840" y="417" class="label">Missing info?</text>
+  <text x="840" y="438" class="small">Ask student if needed</text>
+
+  <rect x="1056" y="386" width="160" height="72" class="node" fill="#fff7ed" stroke="#ea580c" />
+  <text x="1078" y="417" class="label">Review gate</text>
+  <text x="1078" y="438" class="small">Risk or urgency</text>
+
+  <path d="M153 248 V386" class="arrow" />
+  <path d="M248 422 H312" class="arrow" />
+  <path d="M496 422 H560" class="arrow" />
+  <path d="M750 422 H814" class="arrow" />
+  <path d="M992 422 H1056" class="arrow" />
+
+  <rect x="36" y="536" width="1208" height="172" class="lane" />
+  <text x="56" y="562" class="label">Outcomes, tools, and responses</text>
+
+  <rect x="66" y="598" width="218" height="72" class="node" fill="#fef9c3" stroke="#ca8a04" />
+  <text x="92" y="629" class="label">Missing info request</text>
+  <text x="92" y="650" class="small">Log and respond 202</text>
+
+  <rect x="386" y="598" width="218" height="72" class="node" fill="#ffe4e6" stroke="#e11d48" />
+  <text x="412" y="629" class="label">Human review queue</text>
+  <text x="412" y="650" class="small">Log and notify reviewer</text>
+
+  <rect x="706" y="598" width="218" height="72" class="node" fill="#dcfce7" stroke="#16a34a" />
+  <text x="732" y="629" class="label">Auto-routed ticket</text>
+  <text x="732" y="650" class="small">Log and email student</text>
+
+  <rect x="1026" y="598" width="172" height="72" class="node" fill="#e2e8f0" stroke="#64748b" />
+  <text x="1052" y="629" class="label">Final response</text>
+  <text x="1052" y="650" class="small">Webhook JSON</text>
+
+  <path d="M903 458 C880 520 210 520 175 598" class="arrow" />
+  <path d="M1136 458 C1100 526 520 526 495 598" class="arrow" />
+  <path d="M1136 458 C1130 532 842 532 815 598" class="arrow" />
+  <path d="M284 634 H386" class="arrow" />
+  <path d="M604 634 H706" class="arrow" />
+  <path d="M924 634 H1026" class="arrow" />
+</svg>

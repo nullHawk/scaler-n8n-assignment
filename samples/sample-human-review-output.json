@@ -1,0 +1,17 @@
+{
+  "status": "review_queue",
+  "ticket_id": "TCK-2026-042",
+  "route": "IT Helpdesk",
+  "sla": "4 business hours",
+  "review": {
+    "queue": "IT Helpdesk",
+    "reason": "urgency threshold",
+    "reviewer_action": "approve_route_or_reassign",
+    "approval_options": [
+      "approve route",
+      "request more information",
+      "escalate"
+    ]
+  },
+  "message": "Hi Asha Sharma, your ticket TCK-2026-042 has been received and queued for staff review by IT Helpdesk. Expected response time: 4 business hours."
+}
