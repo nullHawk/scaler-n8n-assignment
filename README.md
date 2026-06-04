@@ -28,6 +28,7 @@ The workflow goal is to turn a raw student support request into a structured tic
   - [samples/sample-human-review-output.json](/home/suru/Documents/SST/workflow_assignment/samples/sample-human-review-output.json)
 - Contribution note: [docs/CONTRIBUTION_NOTE.md](/home/suru/Documents/SST/workflow_assignment/docs/CONTRIBUTION_NOTE.md)
 - Separate code-structure guide: [docs/CODE_STRUCTURE.md](/home/suru/Documents/SST/workflow_assignment/docs/CODE_STRUCTURE.md)
+- Video presentation pointers: [docs/VIDEO_PRESENTATION_POINTERS.md](/home/suru/Documents/SST/workflow_assignment/docs/VIDEO_PRESENTATION_POINTERS.md)
 - Local Excel-compatible log: [data/support-ticket-log.xls](/home/suru/Documents/SST/workflow_assignment/data/support-ticket-log.xls)
 - Local email outbox: [data/email-outbox.html](/home/suru/Documents/SST/workflow_assignment/data/email-outbox.html)
 
