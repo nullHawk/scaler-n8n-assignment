@@ -98,13 +98,13 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.openai.com/v1/responses",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
             {
-              "name": "Authorization",
-              "value": "={{ 'Bearer ' + $env.OPENAI_API_KEY }}"
+              "name": "x-goog-api-key",
+              "value": "={{ $env.GEMINI_API_KEY }}"
             },
             {
               "name": "Content-Type",
@@ -114,7 +114,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ { model: 'gpt-4.1-mini', input: [ { role: 'system', content: 'You are an AI intake analyst for a campus support desk. Read the ticket and return only valid JSON with these keys: summary, category, urgency_score from 1 to 5, risk_flags as an array, recommended_route, missing_info as an array, and draft_reply. Use risk flags only for safety, legal, harassment, medical, security, or other high-impact issues.' }, { role: 'user', content: 'Ticket JSON: ' + JSON.stringify($json) } ], text: { format: { type: 'json_object' } } } }}",
+        "jsonBody": "={{ { contents: [ { role: 'user', parts: [ { text: 'You are an AI intake analyst for a campus support desk. Read the ticket and return only valid JSON with these keys: summary, category, urgency_score from 1 to 5, risk_flags as an array, recommended_route, missing_info as an array, and draft_reply. Use risk flags only for safety, legal, harassment, medical, security, or other high-impact issues. Ticket JSON: ' + JSON.stringify($json) } ] } ], generationConfig: { responseMimeType: 'application/json', responseJsonSchema: { type: 'object', properties: { summary: { type: 'string' }, category: { type: 'string' }, urgency_score: { type: 'number' }, risk_flags: { type: 'array', items: { type: 'string' } }, recommended_route: { type: 'string' }, missing_info: { type: 'array', items: { type: 'string' } }, draft_reply: { type: 'string' } }, required: ['summary', 'category', 'urgency_score', 'risk_flags', 'recommended_route', 'missing_info', 'draft_reply'] } } } }}",
         "options": {
           "timeout": 30000
         }
@@ -130,7 +130,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const aiResponse = $input.first().json; const original = $('Validate Required Fields').first().json; let text = aiResponse.output_text || aiResponse.output?.flatMap(o => o.content || []).find(c => c.text)?.text || aiResponse.choices?.[0]?.message?.content || '{}'; let parsed = {}; let parseFailed = false; try { parsed = typeof text === 'string' ? JSON.parse(text) : text; } catch (error) { parseFailed = true; parsed = { summary: original.ticket.message.slice(0, 180), category: 'general_support', urgency_score: 3, risk_flags: ['ai_parse_failed'], recommended_route: 'Student Services Desk', missing_info: [], draft_reply: 'Thanks for contacting campus support. We received your request and will review it shortly.' }; } return [{ json: { ...original, ai: parsed, ai_parse_failed: parseFailed } }];"
+        "jsCode": "const aiResponse = $input.first().json; const original = $('Validate Required Fields').first().json; let text = aiResponse.candidates?.[0]?.content?.parts?.map(part => part.text || '').join('') || '{}'; text = typeof text === 'string' ? text.replace(/^```json\\s*/i, '').replace(/^```\\s*/i, '').replace(/```$/i, '').trim() : text; let parsed = {}; let parseFailed = false; try { parsed = typeof text === 'string' ? JSON.parse(text) : text; } catch (error) { parseFailed = true; parsed = { summary: original.ticket.message.slice(0, 180), category: 'general_support', urgency_score: 3, risk_flags: ['ai_parse_failed'], recommended_route: 'Student Services Desk', missing_info: [], draft_reply: 'Thanks for contacting campus support. We received your request and will review it shortly.' }; } return [{ json: { ...original, ai: parsed, ai_parse_failed: parseFailed } }];"
       },
       "id": "366cdb4a-2df5-4c6e-b736-7a40cbad4916",
       "name": "Parse AI Structured Output",

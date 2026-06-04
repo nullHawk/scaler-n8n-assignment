@@ -110,7 +110,7 @@ The deterministic router adds:
 
 The workflow expects these runtime settings in n8n:
 
-- `OPENAI_API_KEY` for the OpenAI HTTP Request node
+- `GEMINI_API_KEY` for the Gemini HTTP Request node
 - Google Sheets credentials and spreadsheet ID for support logging
 - SMTP credentials for the Email Send nodes
 - reviewer email address in the `Notify Human Reviewer` node
@@ -119,6 +119,6 @@ The workflow expects these runtime settings in n8n:
 
 - Import the workflow JSON into n8n.
 - Confirm all node names match the explanation in the README.
-- Add real credentials for OpenAI, Google Sheets, and email.
+- Add real credentials for Gemini, Google Sheets, and email.
 - Run the sample ticket payload through the webhook.
 - Verify one branch for auto-routing and one branch for human review.
