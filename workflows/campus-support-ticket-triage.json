@@ -1,0 +1,661 @@
+{
+  "name": "Campus Support Ticket Triage Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "campus-support-ticket",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1bca2d7f-8d8f-4c62-9c34-101b4140d301",
+      "name": "Ticket Intake Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -1320,
+        0
+      ],
+      "webhookId": "campus-support-ticket"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $json.body ?? $json; const now = new Date().toISOString(); const ticketId = input.ticket_id || input.ticketId || `TCK-${Date.now()}`; return [{ json: { ticket: { id: ticketId, message: String(input.message || input.description || ''), category_hint: input.category_hint || input.category || '', attachment_url: input.attachment_url || '', created_at: input.created_at || now }, student: { name: input.student_name || input.name || '', email: input.student_email || input.email || '' }, raw_input: input } }];"
+      },
+      "id": "d54e6428-a5fa-493a-aaf2-e0c9026fb35c",
+      "name": "Normalize Ticket",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json; const missing = []; if (!data.student.name) missing.push('student_name'); if (!data.student.email) missing.push('student_email'); if (data.student.email && !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(data.student.email)) missing.push('valid_student_email'); if (!data.ticket.message || data.ticket.message.trim().length < 20) missing.push('message_20_chars_minimum'); return [{ json: { ...data, validation: { is_valid: missing.length === 0, missing } } }];"
+      },
+      "id": "2b24e1a1-306c-4da7-a1ea-41ac1059eaae",
+      "name": "Validate Required Fields",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1e73c6a8-3811-47be-8d2c-3758fc81f54f",
+              "leftValue": "={{ $json.validation.is_valid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9653e2c5-9b3f-44b7-ab03-60a4b0139ff8",
+      "name": "Required Fields Present?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: 'invalid_input', missing: $json.validation.missing, message: 'Please resubmit the ticket with the required fields.' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "5c09c47e-b85a-4bf6-ae52-10b430c3a8d4",
+      "name": "Respond Missing Required Fields",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -420,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/responses",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.OPENAI_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { model: 'gpt-4.1-mini', input: [ { role: 'system', content: 'You are an AI intake analyst for a campus support desk. Read the ticket and return only valid JSON with these keys: summary, category, urgency_score from 1 to 5, risk_flags as an array, recommended_route, missing_info as an array, and draft_reply. Use risk flags only for safety, legal, harassment, medical, security, or other high-impact issues.' }, { role: 'user', content: 'Ticket JSON: ' + JSON.stringify($json) } ], text: { format: { type: 'json_object' } } } }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "08216e6e-f696-4b5c-8331-e44d52274488",
+      "name": "AI Intake Analyst",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -420,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const aiResponse = $input.first().json; const original = $('Validate Required Fields').first().json; let text = aiResponse.output_text || aiResponse.output?.flatMap(o => o.content || []).find(c => c.text)?.text || aiResponse.choices?.[0]?.message?.content || '{}'; let parsed = {}; let parseFailed = false; try { parsed = typeof text === 'string' ? JSON.parse(text) : text; } catch (error) { parseFailed = true; parsed = { summary: original.ticket.message.slice(0, 180), category: 'general_support', urgency_score: 3, risk_flags: ['ai_parse_failed'], recommended_route: 'Student Services Desk', missing_info: [], draft_reply: 'Thanks for contacting campus support. We received your request and will review it shortly.' }; } return [{ json: { ...original, ai: parsed, ai_parse_failed: parseFailed } }];"
+      },
+      "id": "366cdb4a-2df5-4c6e-b736-7a40cbad4916",
+      "name": "Parse AI Structured Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -180,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json; const ai = data.ai || {}; const riskFlags = Array.isArray(ai.risk_flags) ? ai.risk_flags : []; const missingInfo = Array.isArray(ai.missing_info) ? ai.missing_info : []; const riskText = riskFlags.join(' ').toLowerCase(); const category = String(ai.category || data.ticket.category_hint || 'general_support').toLowerCase(); let urgency = Number(ai.urgency_score || 3); urgency = Math.min(5, Math.max(1, urgency)); const safety = ['self_harm','harassment','medical','safety','violence','security','legal'].some(flag => riskText.includes(flag) || category.includes(flag)); const needsMoreInfo = missingInfo.length > 0; let route = 'Student Services Desk'; if (category.includes('it') || category.includes('network') || category.includes('login') || category.includes('portal')) route = 'IT Helpdesk'; else if (category.includes('hostel') || category.includes('housing')) route = 'Hostel Office'; else if (category.includes('fee') || category.includes('finance') || category.includes('payment')) route = 'Accounts Office'; else if (safety) route = 'Dean of Students'; const humanReview = safety || urgency >= 4; const sla = safety ? 'Same day' : urgency >= 4 ? '4 business hours' : urgency >= 3 ? '1 business day' : '2 business days'; return [{ json: { ...data, decision: { category, urgency_score: urgency, risk_flags: riskFlags, recommended_route: route, human_review_required: humanReview, needs_more_info: needsMoreInfo, sla, status: needsMoreInfo ? 'needs_more_info' : humanReview ? 'review_queue' : 'auto_routed' } } }];"
+      },
+      "id": "9a363696-e3fa-4c3c-bae2-7cc527d34629",
+      "name": "Deterministic Router",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        60,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "fe13f983-9863-4a9f-9186-c7226c83a36c",
+              "leftValue": "={{ $json.decision.needs_more_info }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "9dcd235f-7a52-4d52-a917-5ffc8e65913d",
+      "name": "Needs More Info?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        300,
+        -80
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json; const missing = data.ai.missing_info || []; const reply = `Hi ${data.student.name}, thanks for contacting campus support. To route ticket ${data.ticket.id}, please share: ${missing.join(', ')}.`; return [{ json: { ...data, student_reply: reply, event_type: 'missing_info_request' } }];"
+      },
+      "id": "8d22e571-985c-41db-b0cb-1887db6510ad",
+      "name": "Build Missing Info Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SUPPORT_LOG_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tickets",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ $json.ticket.id }}",
+            "Student": "={{ $json.student.name }}",
+            "Email": "={{ $json.student.email }}",
+            "Status": "={{ $json.decision.status }}",
+            "Route": "={{ $json.decision.recommended_route }}",
+            "Urgency": "={{ $json.decision.urgency_score }}",
+            "SLA": "={{ $json.decision.sla }}",
+            "Summary": "={{ $json.ai.summary }}",
+            "Created At": "={{ $json.ticket.created_at }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "d92b4cf3-d7c6-4e05-8a5b-d7c411157b76",
+      "name": "Log Missing Info Request",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        820,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: $json.decision.status, ticket_id: $json.ticket.id, message: $json.student_reply, missing_info: $json.ai.missing_info } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "bfef0abf-0eb8-4b5f-8bb2-841cb23dba02",
+      "name": "Respond Missing Info Request",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        820,
+        -140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "b51364c7-36ca-40fe-b6fd-c988cbd60111",
+              "leftValue": "={{ $json.decision.human_review_required }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "efbe7ffd-ff5e-4eca-b2ff-e6ee42854b5c",
+      "name": "Human Review Required?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json; const flags = data.decision.risk_flags.length ? data.decision.risk_flags.join(', ') : 'urgency threshold'; const reply = `Hi ${data.student.name}, your ticket ${data.ticket.id} has been received and queued for staff review by ${data.decision.recommended_route}. Expected response time: ${data.decision.sla}.`; return [{ json: { ...data, student_reply: reply, review: { queue: data.decision.recommended_route, reason: flags, reviewer_action: 'approve_route_or_reassign', approval_options: ['approve route', 'request more information', 'escalate'] }, event_type: 'human_review_queue' } }];"
+      },
+      "id": "da0f8fca-bde4-4ee3-bb3c-7cb10f7bca54",
+      "name": "Prepare Human Review Package",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SUPPORT_LOG_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tickets",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ $json.ticket.id }}",
+            "Student": "={{ $json.student.name }}",
+            "Email": "={{ $json.student.email }}",
+            "Status": "={{ $json.decision.status }}",
+            "Route": "={{ $json.decision.recommended_route }}",
+            "Urgency": "={{ $json.decision.urgency_score }}",
+            "SLA": "={{ $json.decision.sla }}",
+            "Summary": "={{ $json.ai.summary }}",
+            "Created At": "={{ $json.ticket.created_at }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "d32cb137-c2cb-4ef2-b7d9-647f76809234",
+      "name": "Log Review Queue",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1080,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "campus-support@example.edu",
+        "toEmail": "campus-support-review@example.edu",
+        "subject": "={{ 'Review required: ' + $json.ticket.id + ' for ' + $json.decision.recommended_route }}",
+        "emailFormat": "text",
+        "text": "={{ 'Ticket: ' + $json.ticket.id + '\\nStudent: ' + $json.student.name + ' <' + $json.student.email + '>\\nRoute: ' + $json.decision.recommended_route + '\\nUrgency: ' + $json.decision.urgency_score + '\\nReason: ' + $json.review.reason + '\\nSummary: ' + $json.ai.summary + '\\nOriginal message: ' + $json.ticket.message }}"
+      },
+      "id": "87550354-0988-4659-b7e4-9c94ab0a3db3",
+      "name": "Notify Human Reviewer",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1080,
+        -20
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: $json.decision.status, ticket_id: $json.ticket.id, route: $json.decision.recommended_route, sla: $json.decision.sla, review: $json.review, message: $json.student_reply } }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "id": "8623a09c-65ba-475e-84fb-1e64812896b1",
+      "name": "Respond Review Queued",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1080,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const data = $input.first().json; const fallback = `Hi ${data.student.name}, your ticket ${data.ticket.id} has been routed to ${data.decision.recommended_route}. Expected response time: ${data.decision.sla}.`; return [{ json: { ...data, student_reply: data.ai.draft_reply || fallback, event_type: 'auto_routed' } }];"
+      },
+      "id": "98b82ace-4daa-440f-b617-1175a9300c9c",
+      "name": "Prepare Auto Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        820,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "PASTE_SUPPORT_LOG_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Tickets",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Ticket ID": "={{ $json.ticket.id }}",
+            "Student": "={{ $json.student.name }}",
+            "Email": "={{ $json.student.email }}",
+            "Status": "={{ $json.decision.status }}",
+            "Route": "={{ $json.decision.recommended_route }}",
+            "Urgency": "={{ $json.decision.urgency_score }}",
+            "SLA": "={{ $json.decision.sla }}",
+            "Summary": "={{ $json.ai.summary }}",
+            "Created At": "={{ $json.ticket.created_at }}"
+          },
+          "matchingColumns": [],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "468cf2d3-5c4d-4d24-8a68-363a241e69db",
+      "name": "Log Auto Route",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1080,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "campus-support@example.edu",
+        "toEmail": "={{ $json.student.email }}",
+        "subject": "={{ 'Campus support ticket ' + $json.ticket.id }}",
+        "emailFormat": "text",
+        "text": "={{ $json.student_reply }}"
+      },
+      "id": "0f39020c-8640-497d-9610-4c78663fc8a9",
+      "name": "Send Student Update",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1080,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { status: $json.decision.status, ticket_id: $json.ticket.id, route: $json.decision.recommended_route, sla: $json.decision.sla, message: $json.student_reply } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "d76971e4-e042-4a34-b573-6fb40cfcc8c8",
+      "name": "Respond Auto Routed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        1080,
+        500
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Ticket Intake Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Ticket",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Ticket": {
+      "main": [
+        [
+          {
+            "node": "Validate Required Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Required Fields": {
+      "main": [
+        [
+          {
+            "node": "Required Fields Present?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Required Fields Present?": {
+      "main": [
+        [
+          {
+            "node": "AI Intake Analyst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond Missing Required Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Intake Analyst": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Structured Output",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Structured Output": {
+      "main": [
+        [
+          {
+            "node": "Deterministic Router",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deterministic Router": {
+      "main": [
+        [
+          {
+            "node": "Needs More Info?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs More Info?": {
+      "main": [
+        [
+          {
+            "node": "Build Missing Info Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Human Review Required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Missing Info Response": {
+      "main": [
+        [
+          {
+            "node": "Log Missing Info Request",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond Missing Info Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Human Review Required?": {
+      "main": [
+        [
+          {
+            "node": "Prepare Human Review Package",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Auto Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Human Review Package": {
+      "main": [
+        [
+          {
+            "node": "Log Review Queue",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Human Reviewer",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond Review Queued",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Auto Response": {
+      "main": [
+        [
+          {
+            "node": "Log Auto Route",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send Student Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond Auto Routed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "99d05696-44fb-4d62-bafb-3f134d894263",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "id": "campus-support-ticket-triage-agent",
+  "tags": []
+}
