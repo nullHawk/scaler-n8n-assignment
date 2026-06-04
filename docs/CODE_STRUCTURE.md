@@ -11,12 +11,14 @@ This document is separate from the assignment deliverables. It explains how the 
 │   ├── CODE_STRUCTURE.md
 │   └── CONTRIBUTION_NOTE.md
 ├── data
+│   ├── email-outbox.html
 │   └── support-ticket-log.xls
 ├── samples
 │   ├── sample-auto-routed-output.json
 │   ├── sample-human-review-output.json
 │   └── sample-ticket-input.json
 ├── scripts
+│   ├── append-local-email-outbox.js
 │   └── append-local-excel-log.js
 ├── screenshots
 │   ├── routing-approval.svg
@@ -34,6 +36,10 @@ This document is separate from the assignment deliverables. It explains how the 
 `samples/` contains example request and response JSON files. These make it easier to test the webhook and explain expected output during a walkthrough.
 
 `data/support-ticket-log.xls` is the local Excel-compatible ticket log. The workflow appends a row here for each handled ticket branch.
+
+`data/email-outbox.html` is the local email notification outbox. The workflow appends final notification messages addressed to `surushakya@proton.me` here instead of requiring SMTP credentials.
+
+`scripts/append-local-email-outbox.js` is loaded by the n8n Code notification nodes. It writes the review and final ticket notification messages to the local outbox file.
 
 `scripts/append-local-excel-log.js` is loaded by the n8n Code logging nodes. It appends rows to the local spreadsheet file through Node.js file-system access.
 
@@ -121,14 +127,14 @@ The workflow expects these runtime settings in n8n:
 - `GEMINI_API_KEY` for the Gemini HTTP Request node
 - the project folder mounted inside n8n at `/assignment`
 - `NODE_FUNCTION_ALLOW_BUILTIN=fs` so Code nodes can append the local Excel-compatible log
-- SMTP credentials for the Email Send nodes
-- reviewer email address in the `Notify Human Reviewer` node
+- local outbox target address in `scripts/append-local-email-outbox.js`
 
 ## Review Checklist
 
 - Import the workflow JSON into n8n.
 - Confirm all node names match the explanation in the README.
-- Add real credentials for Gemini and email, or disable email nodes for a local-only demo.
+- Add real credentials for Gemini.
 - Confirm [data/support-ticket-log.xls](/home/suru/Documents/SST/workflow_assignment/data/support-ticket-log.xls) receives rows after workflow runs.
+- Confirm [data/email-outbox.html](/home/suru/Documents/SST/workflow_assignment/data/email-outbox.html) receives notification rows after workflow runs.
 - Run the sample ticket payload through the webhook.
 - Verify one branch for auto-routing and one branch for human review.

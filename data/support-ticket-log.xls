@@ -10,6 +10,7 @@ th { background: #e2e8f0; font-weight: 700; }
 <body>
 <table>
 <tr><th>Logged At</th><th>Event Type</th><th>Ticket ID</th><th>Student</th><th>Email</th><th>Status</th><th>Route</th><th>Urgency</th><th>SLA</th><th>Summary</th><th>Risk Flags</th><th>Missing Info</th><th>Student Reply</th></tr>
+<tr><td>2026-06-04T16:40:42.777Z</td><td>human_review_queue</td><td>TCK-2026-042</td><td>Asha Sharma</td><td>asha.sharma@example.edu</td><td>review_queue</td><td>IT Helpdesk</td><td>5</td><td>4 business hours</td><td>Student Asha Sharma is unable to access the placement portal due to a locked account, despite multiple password reset attempts. A critical company preference form is due tonight.</td><td></td><td></td><td>Hi Asha Sharma, your ticket TCK-2026-042 has been received and queued for staff review by IT Helpdesk. Expected response time: 4 business hours.</td></tr>
 </table>
 </body>
 </html>

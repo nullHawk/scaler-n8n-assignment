@@ -293,16 +293,12 @@
     },
     {
       "parameters": {
-        "fromEmail": "campus-support@example.edu",
-        "toEmail": "campus-support-review@example.edu",
-        "subject": "={{ 'Review required: ' + $json.ticket.id + ' for ' + $json.decision.recommended_route }}",
-        "emailFormat": "text",
-        "text": "={{ 'Ticket: ' + $json.ticket.id + '\\nStudent: ' + $json.student.name + ' <' + $json.student.email + '>\\nRoute: ' + $json.decision.recommended_route + '\\nUrgency: ' + $json.decision.urgency_score + '\\nReason: ' + $json.review.reason + '\\nSummary: ' + $json.ai.summary + '\\nOriginal message: ' + $json.ticket.message }}"
+        "jsCode": "const fs = require('fs'); const append = new Function('fs', '$input', '$node', fs.readFileSync('/assignment/scripts/append-local-email-outbox.js', 'utf8')); return append(fs, $input, $node);"
       },
       "id": "87550354-0988-4659-b7e4-9c94ab0a3db3",
       "name": "Notify Human Reviewer",
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1080,
         -20
@@ -353,16 +349,12 @@
     },
     {
       "parameters": {
-        "fromEmail": "campus-support@example.edu",
-        "toEmail": "={{ $json.student.email }}",
-        "subject": "={{ 'Campus support ticket ' + $json.ticket.id }}",
-        "emailFormat": "text",
-        "text": "={{ $json.student_reply }}"
+        "jsCode": "const fs = require('fs'); const append = new Function('fs', '$input', '$node', fs.readFileSync('/assignment/scripts/append-local-email-outbox.js', 'utf8')); return append(fs, $input, $node);"
       },
       "id": "0f39020c-8640-497d-9610-4c78663fc8a9",
       "name": "Send Student Update",
-      "type": "n8n-nodes-base.emailSend",
-      "typeVersion": 2.1,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1080,
         340
