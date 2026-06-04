@@ -1,0 +1,15 @@
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 12px; }
+th, td { border: 1px solid #999; padding: 6px 8px; vertical-align: top; }
+th { background: #e2e8f0; font-weight: 700; }
+</style>
+</head>
+<body>
+<table>
+<tr><th>Logged At</th><th>Event Type</th><th>Ticket ID</th><th>Student</th><th>Email</th><th>Status</th><th>Route</th><th>Urgency</th><th>SLA</th><th>Summary</th><th>Risk Flags</th><th>Missing Info</th><th>Student Reply</th></tr>
+</table>
+</body>
+</html>

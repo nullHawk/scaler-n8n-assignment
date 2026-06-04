@@ -203,39 +203,12 @@
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "PASTE_SUPPORT_LOG_SHEET_ID",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Tickets",
-          "mode": "name"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Ticket ID": "={{ $json.ticket.id }}",
-            "Student": "={{ $json.student.name }}",
-            "Email": "={{ $json.student.email }}",
-            "Status": "={{ $json.decision.status }}",
-            "Route": "={{ $json.decision.recommended_route }}",
-            "Urgency": "={{ $json.decision.urgency_score }}",
-            "SLA": "={{ $json.decision.sla }}",
-            "Summary": "={{ $json.ai.summary }}",
-            "Created At": "={{ $json.ticket.created_at }}"
-          },
-          "matchingColumns": [],
-          "schema": []
-        },
-        "options": {}
+        "jsCode": "const fs = require('fs'); const append = new Function('fs', '$input', fs.readFileSync('/assignment/scripts/append-local-excel-log.js', 'utf8')); return append(fs, $input);"
       },
       "id": "d92b4cf3-d7c6-4e05-8a5b-d7c411157b76",
       "name": "Log Missing Info Request",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         820,
         -380
@@ -307,39 +280,12 @@
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "PASTE_SUPPORT_LOG_SHEET_ID",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Tickets",
-          "mode": "name"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Ticket ID": "={{ $json.ticket.id }}",
-            "Student": "={{ $json.student.name }}",
-            "Email": "={{ $json.student.email }}",
-            "Status": "={{ $json.decision.status }}",
-            "Route": "={{ $json.decision.recommended_route }}",
-            "Urgency": "={{ $json.decision.urgency_score }}",
-            "SLA": "={{ $json.decision.sla }}",
-            "Summary": "={{ $json.ai.summary }}",
-            "Created At": "={{ $json.ticket.created_at }}"
-          },
-          "matchingColumns": [],
-          "schema": []
-        },
-        "options": {}
+        "jsCode": "const fs = require('fs'); const append = new Function('fs', '$input', fs.readFileSync('/assignment/scripts/append-local-excel-log.js', 'utf8')); return append(fs, $input);"
       },
       "id": "d32cb137-c2cb-4ef2-b7d9-647f76809234",
       "name": "Log Review Queue",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1080,
         -180
@@ -394,39 +340,12 @@
     },
     {
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "PASTE_SUPPORT_LOG_SHEET_ID",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "Tickets",
-          "mode": "name"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Ticket ID": "={{ $json.ticket.id }}",
-            "Student": "={{ $json.student.name }}",
-            "Email": "={{ $json.student.email }}",
-            "Status": "={{ $json.decision.status }}",
-            "Route": "={{ $json.decision.recommended_route }}",
-            "Urgency": "={{ $json.decision.urgency_score }}",
-            "SLA": "={{ $json.decision.sla }}",
-            "Summary": "={{ $json.ai.summary }}",
-            "Created At": "={{ $json.ticket.created_at }}"
-          },
-          "matchingColumns": [],
-          "schema": []
-        },
-        "options": {}
+        "jsCode": "const fs = require('fs'); const append = new Function('fs', '$input', fs.readFileSync('/assignment/scripts/append-local-excel-log.js', 'utf8')); return append(fs, $input);"
       },
       "id": "468cf2d3-5c4d-4d24-8a68-363a241e69db",
       "name": "Log Auto Route",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.5,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "position": [
         1080,
         180

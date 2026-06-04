@@ -28,6 +28,7 @@ The workflow goal is to turn a raw student support request into a structured tic
   - [samples/sample-human-review-output.json](/home/suru/Documents/SST/workflow_assignment/samples/sample-human-review-output.json)
 - Contribution note: [docs/CONTRIBUTION_NOTE.md](/home/suru/Documents/SST/workflow_assignment/docs/CONTRIBUTION_NOTE.md)
 - Separate code-structure guide: [docs/CODE_STRUCTURE.md](/home/suru/Documents/SST/workflow_assignment/docs/CODE_STRUCTURE.md)
+- Local Excel-compatible log: [data/support-ticket-log.xls](/home/suru/Documents/SST/workflow_assignment/data/support-ticket-log.xls)
 
 ## Workflow Summary
 
@@ -68,7 +69,7 @@ This separation keeps the workflow explainable: AI handles ambiguity, while rule
 
 - Role definition: the AI node is explicitly framed as an intake analyst.
 - Structured output: the AI response is required to be JSON.
-- Tool use: the workflow uses a webhook, Gemini HTTP request, Google Sheets logging, and email nodes.
+- Tool use: the workflow uses a webhook, Gemini HTTP request, local Excel-compatible logging, and email nodes.
 - Routing: tickets branch based on validation, missing information, urgency, and risk.
 - Human-in-the-loop: urgent or sensitive tickets are queued for staff review.
 - Validation and fallback: invalid inputs and failed AI parsing are handled without breaking the workflow.
@@ -77,11 +78,12 @@ This separation keeps the workflow explainable: AI handles ambiguity, while rule
 
 1. Open n8n and import [workflows/campus-support-ticket-triage.json](/home/suru/Documents/SST/workflow_assignment/workflows/campus-support-ticket-triage.json).
 2. Set `GEMINI_API_KEY` in the n8n environment.
-3. Configure the Google Sheets nodes with a real support log spreadsheet.
-4. Configure the Email Send nodes with SMTP credentials.
-5. Activate the workflow.
-6. Send the sample payload from [samples/sample-ticket-input.json](/home/suru/Documents/SST/workflow_assignment/samples/sample-ticket-input.json) to the webhook path `/campus-support-ticket`.
+3. Mount this project folder into the n8n container at `/assignment`.
+4. Allow the n8n Code node to use the Node.js `fs` module by setting `NODE_FUNCTION_ALLOW_BUILTIN=fs`.
+5. Configure the Email Send nodes with SMTP credentials, or disable them for a local demo.
+6. Activate the workflow.
+7. Send the sample payload from [samples/sample-ticket-input.json](/home/suru/Documents/SST/workflow_assignment/samples/sample-ticket-input.json) to the webhook path `/campus-support-ticket`.
 
 ## Limitations and Improvements
 
-The current workflow uses placeholders for Google Sheets and email credentials because those depend on the deployment environment. The Gemini call uses the `gemini-2.5-flash` model and reads the API key from `GEMINI_API_KEY`. A production version should add authentication on the webhook, store reviewer approvals in a database, and use a dedicated service-level escalation schedule.
+The Gemini call uses the `gemini-2.5-flash` model and reads the API key from `GEMINI_API_KEY`. Ticket decisions are appended to [data/support-ticket-log.xls](/home/suru/Documents/SST/workflow_assignment/data/support-ticket-log.xls), which can be opened in Excel or LibreOffice. A production version should add authentication on the webhook, store reviewer approvals in a database, and use a dedicated service-level escalation schedule.
